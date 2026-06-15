@@ -1,0 +1,521 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Akanksha Singh | Portfolio</title>
+    
+    <!-- Tailwind CSS for utility styles -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Google Fonts: Plus Jakarta Sans for a modern, sleek editorial feel -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <!-- GSAP for scroll & entrance animations -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
+    
+    <!-- Anime.js for fluid background motion physics -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/animejs/3.2.1/anime.min.js"></script>
+
+    <style>
+        /* Modern Design Tokens */
+        :root {
+            /* Default to Dark Mode values */
+            --bg-canvas: #0f0f0f;
+            --bg-card: #161616;
+            --bg-card-inner: #1d1d1d;
+            --text-primary: #f5f5f5;
+            --text-secondary: #a0a0a0;
+            --border-primary: rgba(255, 255, 255, 0.08);
+            --pill-bg: #f5f5f5;
+            --pill-text: #121212;
+            --accent-glow: rgba(255, 255, 255, 0.02);
+        }
+
+        /* Light Mode class override */
+        body.light-mode {
+            --bg-canvas: #eaeae8;
+            --bg-card: #f6f6f4;
+            --bg-card-inner: #ffffff;
+            --text-primary: #121212;
+            --text-secondary: #555554;
+            --border-primary: rgba(18, 18, 18, 0.08);
+            --pill-bg: #121212;
+            --pill-text: #ffffff;
+            --accent-glow: rgba(0, 0, 0, 0.02);
+        }
+
+        /* Dark Mode class override */
+        body.dark-mode {
+            --bg-canvas: #0f0f0f;
+            --bg-card: #161616;
+            --bg-card-inner: #1d1d1d;
+            --text-primary: #f5f5f5;
+            --text-secondary: #a0a0a0;
+            --border-primary: rgba(255, 255, 255, 0.08);
+            --pill-bg: #f5f5f5;
+            --pill-text: #121212;
+            --accent-glow: rgba(255, 255, 255, 0.02);
+        }
+
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background-color: var(--bg-canvas);
+            color: var(--text-primary);
+            transition: background-color 0.5s cubic-bezier(0.25, 1, 0.5, 1), color 0.5s cubic-bezier(0.25, 1, 0.5, 1);
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        /* Grain texture overlay to match the high-end editorial UI exactly */
+        .grain-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            pointer-events: none;
+            z-index: 9999;
+            opacity: 0.045;
+        }
+
+        /* Fluid layout elements styled to mirror the uploaded image proportions */
+        .main-card-wrapper {
+            background-color: var(--bg-card);
+            border: 1px solid var(--border-primary);
+            border-radius: 42px;
+            transition: background-color 0.5s ease;
+        }
+
+        .inner-subcard {
+            background-color: var(--bg-card-inner);
+            border: 1px solid var(--border-primary);
+            border-radius: 32px;
+            transition: background-color 0.5s ease;
+        }
+
+        .pill-btn-dark {
+            background-color: var(--pill-bg);
+            color: var(--pill-text);
+            transition: transform 0.2s ease, opacity 0.2s ease;
+        }
+
+        .pill-btn-dark:hover {
+            transform: scale(1.03);
+        }
+
+        .pill-btn-light {
+            background-color: transparent;
+            color: var(--text-primary);
+            border: 1px solid var(--border-primary);
+            transition: transform 0.2s ease, background-color 0.3s ease;
+        }
+
+        .pill-btn-light:hover {
+            background-color: var(--border-primary);
+            transform: scale(1.03);
+        }
+
+        /* Speech bubble badge design on the avatar */
+        .speech-badge {
+            background-color: var(--bg-card-inner);
+            border: 1px solid var(--border-primary);
+            box-shadow: 0 4px 20px rgba(0,0,0,0.03);
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            white-space: nowrap;
+        }
+
+        /* Background physics canvas container */
+        #motion-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        /* Custom inputs for contact form */
+        .form-input {
+            background-color: var(--bg-canvas);
+            border: 1px solid var(--border-primary);
+            color: var(--text-primary);
+            transition: border-color 0.3s ease;
+        }
+        
+        .form-input:focus {
+            outline: none;
+            border-color: var(--pill-bg);
+        }
+
+        /* Hide Scrollbar for ultra sleek presentation */
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: var(--border-primary);
+            border-radius: 10px;
+        }
+    </style>
+</head>
+<body class="p-4 md:p-8 min-h-screen flex flex-col justify-between">
+
+    <!-- Ambient background loose-motion canvas -->
+    <div id="motion-canvas"></div>
+
+    <!-- Grain Overlay for Editorial Feel -->
+    <svg class="grain-overlay" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+        <filter id="noiseFilter">
+            <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="4" stitchTiles="stitch" />
+        </filter>
+        <rect width="100%" height="100%" filter="url(#noiseFilter)" />
+    </svg>
+
+    <!-- Header navigation wrapper inside the main capsule -->
+    <main class="w-full max-w-6xl mx-auto flex-grow flex flex-col justify-between relative z-10">
+        
+        <!-- MAIN CAPSULE (Matches rounded canvas layout inside frame) -->
+        <div class="main-card-wrapper p-6 md:p-12 mb-8 flex flex-col justify-between min-h-[85vh]">
+            
+            <!-- Navigation Header Row -->
+            <header class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 mb-16 md:mb-8">
+                <!-- Left: Interactive Email & Copy Component -->
+                <div class="flex items-center gap-2 flex-wrap">
+                    <span class="text-xs md:text-sm font-medium tracking-tight opacity-80" id="emailText">iamakankshasingh3@gmail.com</span>
+                    <button onclick="copyToClipboard()" id="copyBtn" class="text-[10px] md:text-xs font-bold px-3 py-1 rounded-full pill-btn-light">
+                        Copy
+                    </button>
+                    <span class="text-[10px] md:text-xs font-semibold px-3 py-1 rounded-full border border-neutral-300 dark:border-neutral-700 opacity-60">
+                        B-Tech IT
+                    </span>
+                </div>
+
+                <!-- Center/Right: Social Links & Theme Switcher -->
+                <div class="flex items-center gap-6 text-xs md:text-sm font-medium ml-auto md:ml-0">
+                    <a href="https://linkedin.com" target="_blank" class="hover:opacity-60 transition-opacity">LinkedIn</a>
+                    <span class="opacity-20">/</span>
+                    <a href="https://github.com/Akankshashigh2006" target="_blank" class="hover:opacity-60 transition-opacity">GitHub</a>
+                    <span class="opacity-20">/</span>
+                    <button id="themeToggle" class="text-xs font-semibold px-3 py-1 rounded-full pill-btn-light flex items-center gap-1.5">
+                        <span id="themeDot" class="w-2 h-2 rounded-full bg-neutral-950 dark:bg-neutral-50"></span>
+                        <span id="themeLabel">Theme</span>
+                    </button>
+                </div>
+            </header>
+
+            <!-- Hero Body Content -->
+            <div class="flex flex-col items-center text-center my-auto max-w-3xl mx-auto py-8">
+                
+                <!-- Customized Avatar & Bubble Component -->
+                <div class="relative mb-6 gsap-anim-y">
+                    <div class="w-24 h-24 md:w-32 md:h-32 rounded-full overflow-hidden border-2 border-white dark:border-neutral-800 shadow-xl bg-neutral-200">
+                        <!-- High quality fallback vector avatar -->
+                        <svg viewBox="0 0 100 100" class="w-full h-full text-neutral-400 bg-neutral-200 dark:bg-neutral-800">
+                            <rect width="100%" height="100%" fill="var(--bg-card-inner)" />
+                            <circle cx="50" cy="40" r="22" fill="var(--text-primary)" opacity="0.15" />
+                            <path d="M50,68 C30,68 20,85 20,100 L80,100 C80,85 70,68 50,68 Z" fill="var(--text-primary)" opacity="0.15" />
+                            <circle cx="50" cy="48" r="18" fill="var(--text-primary)" opacity="0.7" />
+                            <path d="M50,72 C35,72 26,86 26,100 L74,100 C74,86 65,72 50,72 Z" fill="var(--text-primary)" opacity="0.8" />
+                        </svg>
+                    </div>
+                    <!-- Speech bubble badge aligned with mockup style -->
+                    <div class="absolute -right-6 -top-2 speech-badge px-3 py-1 flex items-center gap-1.5">
+                        <span>Akanksha Singh</span>
+                        <span class="inline-block animate-bounce">👋</span>
+                    </div>
+                </div>
+
+                <!-- Main Bold Statement (GSAP entry targeted) -->
+                <h1 class="text-4xl md:text-6xl font-extrabold tracking-tight leading-[1.1] mb-8 text-neutral-900 dark:text-neutral-50 gsap-title">
+                    Building digital products, brands, and experience.
+                </h1>
+
+                <!-- Action Button Pill -->
+                <div class="gsap-anim-y">
+                    <a href="#contact" class="pill-btn-dark px-6 py-3 rounded-full text-xs md:text-sm font-semibold tracking-wide shadow-md flex items-center gap-2">
+                        Get In Touch <span class="text-[10px]">↗</span>
+                    </a>
+                </div>
+            </div>
+
+            <!-- Core Technologies Stack Row -->
+            <div class="border-t border-neutral-200 dark:border-neutral-800 pt-8 mt-12">
+                <div class="flex flex-wrap justify-center md:justify-between items-center gap-6 md:gap-4 opacity-75 grayscale contrast-125">
+                    <div class="flex items-center gap-2">
+                        <span class="font-extrabold text-sm tracking-tighter">PYTHON</span>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <span class="font-extrabold text-sm tracking-tighter">HTML</span>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <span class="font-extrabold text-sm tracking-tighter">CSS</span>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <span class="font-extrabold text-sm tracking-tighter">JAVASCRIPT</span>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <span class="font-extrabold text-sm tracking-tighter">C PROGRAMMING</span>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- SECONDARY SECTION: Focused Skills Section -->
+        <section class="my-16 px-4 md:px-12 text-center md:text-left">
+            <div class="flex flex-col items-center justify-center mb-10">
+                <p class="text-xs font-semibold uppercase tracking-widest text-neutral-500 mb-4 px-4 py-1.5 rounded-full border border-neutral-300 dark:border-neutral-800 inline-block">
+                    My Focus
+                </p>
+                <h2 class="text-3xl md:text-4xl font-bold tracking-tight text-center max-w-2xl">
+                    Specialized in designing & coding beautiful web systems.
+                </h2>
+            </div>
+
+            <!-- Focused Web Development Grid Structure -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mt-12">
+                
+                <!-- Skill Card 1 -->
+                <div class="inner-subcard p-8 flex flex-col justify-between min-h-[220px] hover:scale-[1.02] transition-transform duration-300">
+                    <div>
+                        <div class="w-10 h-10 rounded-lg bg-neutral-100 dark:bg-neutral-800 flex items-center justify-center mb-6">
+                            <svg class="w-5 h-5 text-neutral-800 dark:text-neutral-200" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4"/></svg>
+                        </div>
+                        <h3 class="font-bold text-base mb-2">Frontend Engineering</h3>
+                        <p class="text-xs text-neutral-500 leading-relaxed">Developing responsive, pixel-perfect user interfaces using standard HTML, CSS, and modern dynamic JavaScript workflows.</p>
+                    </div>
+                </div>
+
+                <!-- Skill Card 2 -->
+                <div class="inner-subcard p-8 flex flex-col justify-between min-h-[220px] hover:scale-[1.02] transition-transform duration-300">
+                    <div>
+                        <div class="w-10 h-10 rounded-lg bg-neutral-100 dark:bg-neutral-800 flex items-center justify-center mb-6">
+                            <svg class="w-5 h-5 text-neutral-800 dark:text-neutral-200" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2" ry="2"/><path d="M8 21h8m-4-4v4"/></svg>
+                        </div>
+                        <h3 class="font-bold text-base mb-2">Responsive Architecture</h3>
+                        <p class="text-xs text-neutral-500 leading-relaxed">Ensuring interfaces morph fluidly across distinct display breakpoints from custom displays down to small mobile views.</p>
+                    </div>
+                </div>
+
+                <!-- Skill Card 3 -->
+                <div class="inner-subcard p-8 flex flex-col justify-between min-h-[220px] hover:scale-[1.02] transition-transform duration-300">
+                    <div>
+                        <div class="w-10 h-10 rounded-lg bg-neutral-100 dark:bg-neutral-800 flex items-center justify-center mb-6">
+                            <svg class="w-5 h-5 text-neutral-800 dark:text-neutral-200" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+                        </div>
+                        <h3 class="font-bold text-base mb-2">Performance Optimization</h3>
+                        <p class="text-xs text-neutral-500 leading-relaxed">Constructing performant code architectures backed by B-Tech IT computer science principles.</p>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- FOOTER CONTAINER WITH FORM SUBMIT ACTION -->
+        <section id="contact" class="inner-subcard p-6 md:p-16 flex flex-col items-center justify-center mt-8">
+            <div class="mb-6 opacity-95">
+                <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" class="text-neutral-800 dark:text-neutral-200">
+                    <path d="M14 9V5a3 3 0 0 0-3-3l-4 9v11h11.28a2 2 0 0 0 2-1.7l1.38-9a2 2 0 0 0-2-2.3zM7 22H4a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2h3" />
+                </svg>
+            </div>
+            
+            <h2 class="text-2xl md:text-4xl font-extrabold tracking-tight mb-4 text-center">
+                Tell me about your next project
+            </h2>
+            <p class="text-xs text-neutral-500 mb-8 max-w-md text-center">
+                Submit the form below to send an email directly to <span class="font-semibold text-neutral-800 dark:text-neutral-200">iamakankshasingh3@gmail.com</span>.
+            </p>
+
+            <!-- Contact Submission Form Block -->
+            <form action="https://formsubmit.co/iamakankshasingh3@gmail.com" method="POST" class="w-full max-w-md space-y-4">
+                
+                <!-- Honeypot spam protection -->
+                <input type="text" name="_honey" style="display:none">
+                
+                <!-- Disable Captcha screen to keep visual flow smooth -->
+                <input type="hidden" name="_captcha" value="false">
+                
+                <!-- Redirect on Success (Re-loads present portfolio page) -->
+                <input type="hidden" name="_next" value="https://Akankshashigh2006.github.io/">
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <input type="text" name="name" placeholder="Your Name" required 
+                           class="form-input w-full px-4 py-3 rounded-2xl text-xs font-semibold">
+                    <input type="email" name="email" placeholder="Your Email" required 
+                           class="form-input w-full px-4 py-3 rounded-2xl text-xs font-semibold">
+                </div>
+                
+                <input type="text" name="_subject" placeholder="Subject Topic" required 
+                       class="form-input w-full px-4 py-3 rounded-2xl text-xs font-semibold">
+                
+                <textarea name="message" rows="4" placeholder="How can I help you?" required 
+                          class="form-input w-full px-4 py-3 rounded-2xl text-xs font-semibold resize-none"></textarea>
+                
+                <button type="submit" class="pill-btn-dark w-full py-3 rounded-full text-xs font-semibold tracking-wider transition-all">
+                    Send Message ↗
+                </button>
+            </form>
+
+            <div class="mt-8 flex flex-wrap gap-4 w-full justify-center max-w-sm">
+                <a href="https://wa.me/#" target="_blank" class="pill-btn-light px-6 py-2.5 rounded-full text-xs font-semibold tracking-wider text-center">
+                    WhatsApp Connect
+                </a>
+            </div>
+        </section>
+
+        <!-- Standard Micro-Footer -->
+        <footer class="mt-8 text-center text-[10px] opacity-40 uppercase tracking-widest py-4">
+            &copy; 2026 Akanksha Singh. All Rights Reserved.
+        </footer>
+
+    </main>
+
+    <!-- JS Logic Scripts -->
+    <script>
+        // --- Dark Theme Default & Configuration ---
+        const themeToggle = document.getElementById('themeToggle');
+        const themeLabel = document.getElementById('themeLabel');
+        const themeDot = document.getElementById('themeDot');
+        
+        function updateThemeIndicator(isDark) {
+            if (isDark) {
+                themeLabel.textContent = 'Dark';
+                themeDot.classList.add('bg-neutral-50');
+                themeDot.classList.remove('bg-neutral-950');
+            } else {
+                themeLabel.textContent = 'Light';
+                themeDot.classList.add('bg-neutral-950');
+                themeDot.classList.remove('bg-neutral-50');
+            }
+        }
+
+        function checkInitialTheme() {
+            const savedTheme = localStorage.getItem('theme');
+            // If explicit "light-mode" is selected, load light; otherwise, default to "dark-mode"
+            if (savedTheme === 'light-mode') {
+                document.body.classList.add('light-mode');
+                document.body.classList.remove('dark-mode');
+                updateThemeIndicator(false);
+            } else {
+                document.body.classList.add('dark-mode');
+                document.body.classList.remove('light-mode');
+                updateThemeIndicator(true);
+            }
+        }
+
+        themeToggle.addEventListener('click', () => {
+            if (document.body.classList.contains('dark-mode')) {
+                document.body.classList.replace('dark-mode', 'light-mode');
+                localStorage.setItem('theme', 'light-mode');
+                updateThemeIndicator(false);
+            } else {
+                document.body.classList.replace('light-mode', 'dark-mode');
+                localStorage.setItem('theme', 'dark-mode');
+                updateThemeIndicator(true);
+            }
+        });
+
+        // Initialize theme instantly
+        checkInitialTheme();
+
+        // --- Copy to Clipboard Functionality ---
+        function copyToClipboard() {
+            const emailText = document.getElementById('emailText').textContent;
+            
+            const tempInput = document.createElement("input");
+            tempInput.value = emailText;
+            document.body.appendChild(tempInput);
+            tempInput.select();
+            document.execCommand("copy");
+            document.body.removeChild(tempInput);
+            
+            const copyBtn = document.getElementById('copyBtn');
+            copyBtn.textContent = 'Copied!';
+            setTimeout(() => {
+                copyBtn.textContent = 'Copy';
+            }, 2000);
+        }
+
+        // --- GSAP Elegant Entrance Transitions ---
+        window.addEventListener('load', () => {
+            gsap.registerPlugin(ScrollTrigger);
+
+            // Intro stagger reveal
+            gsap.from(".gsap-title", {
+                duration: 1.2,
+                y: 40,
+                opacity: 0,
+                ease: "power4.out",
+                delay: 0.2
+            });
+
+            gsap.from(".gsap-anim-y", {
+                duration: 1,
+                y: 30,
+                opacity: 0,
+                stagger: 0.15,
+                ease: "power3.out",
+                delay: 0.4
+            });
+
+            // Smooth reveals for elements as they enter viewport
+            gsap.utils.toArray('.inner-subcard').forEach(card => {
+                gsap.from(card, {
+                    scrollTrigger: {
+                        trigger: card,
+                        start: "top 90%",
+                        toggleActions: "play none none none"
+                    },
+                    y: 35,
+                    opacity: 0,
+                    duration: 0.85,
+                    ease: "power2.out"
+                });
+            });
+        });
+
+        // --- Anime.js Background Floating Motion Generator ---
+        const canvasContainer = document.getElementById('motion-canvas');
+        
+        // Populate highly aesthetic, drifting vector particle elements
+        const numParticles = 16;
+        for (let i = 0; i < numParticles; i++) {
+            const particle = document.createElement('div');
+            particle.className = 'absolute bg-neutral-400 dark:bg-neutral-700 rounded-full pointer-events-none opacity-[0.09] filter blur-[0.5px]';
+            
+            // Randomize sizes to add depth of field
+            const size = Math.random() * 200 + 50; 
+            particle.style.width = `${size}px`;
+            particle.style.height = `${size}px`;
+            
+            // Randomly position across viewport
+            particle.style.top = `${Math.random() * 100}vh`;
+            particle.style.left = `${Math.random() * 100}vw`;
+            
+            canvasContainer.appendChild(particle);
+        }
+
+        // Initiate AnimeJS slow drift loop
+        anime({
+            targets: '#motion-canvas .absolute',
+            translateX: () => anime.random(-150, 150),
+            translateY: () => anime.random(-150, 150),
+            scale: () => anime.random(0.8, 1.4),
+            duration: () => anime.random(25000, 45000),
+            easing: 'easeInOutQuad',
+            direction: 'alternate',
+            loop: true
+        });
+    </script>
+</body>
+</html>
